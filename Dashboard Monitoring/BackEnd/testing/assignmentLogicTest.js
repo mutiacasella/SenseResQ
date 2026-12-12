@@ -5,6 +5,7 @@ const repoPath = require.resolve('../src/modules/volunteer/volunteer.repository'
 const realLoad = Module._load;
 let scenario = '';
 let queries = [];
+
 const fakeConnection = {
   beginTransaction: async () => queries.push('BEGIN'),
   commit: async () => queries.push('COMMIT'),
@@ -25,11 +26,13 @@ const fakeConnection = {
     return [{ affectedRows: 1 }];
   },
 };
+
 const fakePool = { getConnection: async () => fakeConnection, query: (...args) => fakeConnection.query(...args) };
 Module._load = function(request, parent, isMain) {
   if (parent?.filename === repoPath && request === '../../config/database') return fakePool;
   return realLoad.call(this, request, parent, isMain);
 };
+
 const repo = require(repoPath);
 Module._load = realLoad;
 

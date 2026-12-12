@@ -12,7 +12,7 @@ const monitoringEvents = [];
 const alertEvents = [];
 const gaps = [];              // gap seq (kalau firmware kirim seq)
 const latencySamples = [];    // sent_at -> receivedAt
-const unknownDevices = [];    // dari log backend tidak bisa dicek langsung; lihat README
+const unknownDevices = [];
 
 let lastSeqByDevice = new Map();
 
@@ -23,7 +23,7 @@ function nowMs() {
     return performance.now();
 }
 
-// ---------- WebSocket: monitoring ----------
+// WebSocket: monitoring
 socket.on("monitoring:new", (d) => {
     const receivedAt = nowMs();
 
@@ -72,7 +72,7 @@ socket.on("monitoring:new", (d) => {
     );
 });
 
-// ---------- WebSocket: alert ----------
+// WebSocket: alert
 socket.on("alert:new", (a) => {
     alertEvents.push({
         receivedAt: nowMs(),
@@ -98,7 +98,7 @@ socket.on("connect_error", (e) => {
     console.error("WebSocket error:", e.message);
 });
 
-// ---------- Verifikasi SQLite via REST API ----------
+// Verifikasi SQLite via REST API
 async function verifyPersisted(monitoringId) {
     try {
         const { data } = await axios.get(`${API_URL}/alert`);
@@ -108,7 +108,7 @@ async function verifyPersisted(monitoringId) {
     }
 }
 
-// ---------- Ringkasan ----------
+// Ringkasan
 function percentile(values, p) {
     if (!values.length) return 0;
     const s = [...values].sort((a, b) => a - b);
@@ -155,7 +155,7 @@ function summarize() {
     };
 }
 
-// ---------- Simpan dan keluar ----------
+// Simpan dan keluar
 async function shutdown() {
     const summary = summarize();
 
